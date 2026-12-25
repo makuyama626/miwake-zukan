@@ -25,7 +25,7 @@ async function importFile(f){
  const head=new Uint8Array(await f.slice(0,12).arrayBuffer());
  const magic=String.fromCharCode(...head.slice(0,8));
  if(magic!=='MIWAKE01'){
-  if(top.includes('YASOU001'))throw new Error('これは「野草早引き辞典」のデータです。「miwake_zukan.zip」を選んでください。');
+  if(wrongBook(top))throw new Error(wrongBook(top));
   let j=null;try{if(f.size<2e7)j=JSON.parse(await f.text())}catch(e){}
   if(j&&j.kind==='miwake-record'&&j.rec)return importRec(j.rec);
   throw new Error('このアプリのファイルではありません。「miwake_zukan.zip」を選んでください。');
@@ -173,7 +173,7 @@ function logSec(p,seen){
    box.className='log edit';box.replaceChildren(lab('日付',date),lab('場所',place),lab('メモ',memo),ok)};
   return box};
  const paint=()=>{const logs=logsOf(),on=logs.length>0;seen.textContent=on?'✓ 過去に見た':'過去に見た';seen.setAttribute('aria-pressed',String(on));
-  sec.replaceChildren(el('h2',{},'見た記録'),...(on?logs.map(row):[el('p',{className:'hint'},'上の「過去に見た」を押すと、今日の日付がここに残ります。')]),...(twins.has(p.id)?[el('p',{className:'hint'},`この記録は「${OT.name}」と共通です。`)]:[]))};
+  sec.replaceChildren(el('h2',{},'見た記録'),...(on?logs.map(row):[el('p',{className:'hint'},'上の「過去に見た」を押すと、今日の日付がここに残ります。')]),...(sharedNote(p)?[el('p',{className:'hint'},sharedNote(p))]:[]))};
  paint();return sec;
 }
 
